@@ -1,0 +1,118 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:vm="using:ControlContacto.ViewModels"
+        xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+        xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+        mc:Ignorable="d" d:DesignWidth="800" d:DesignHeight="450"
+        Width="950" Height="700"
+        x:Class="ControlContacto.Views.MainWindow"
+        x:DataType="vm:MainWindowViewModel"
+        Icon="/Assets/favicon.ico"
+        Title="ControlContacto">
+
+    <Design.DataContext>
+        <vm:MainWindowViewModel/>
+    </Design.DataContext>
+
+    <DockPanel>
+        <!-- Pestañas de Conexión en la parte superior -->
+        <TabControl DockPanel.Dock="Top">
+            <TabItem Header="MQTT">
+                <Panel Margin="15">
+                    <StackPanel Spacing="15">
+                        <Grid ColumnDefinitions="Auto,*" RowDefinitions="Auto,Auto" ColumnSpacing="10" RowSpacing="10">
+                            <TextBlock Grid.Row="0" Grid.Column="0" Text="Topic de Subscripción:" VerticalAlignment="Center"/>
+                            <TextBox   Grid.Row="0" Grid.Column="1" Text="{Binding MqttSubscribeTopic}"/>
+
+                            <TextBlock Grid.Row="1" Grid.Column="0" Text="Topic de Publicación:" VerticalAlignment="Center"/>
+                            <TextBox   Grid.Row="1" Grid.Column="1" Text="{Binding MqttPublishTopic}"/>
+                        </Grid>
+                        
+                        <Button Content="{Binding MqttConnectButtonText}" Command="{Binding ToggleMqttConnectionCommand}" HorizontalAlignment="Left" Width="120"/>
+                    </StackPanel>
+                </Panel>
+            </TabItem>
+            <TabItem Header="Serial">
+                <StackPanel Orientation="Horizontal" Spacing="10" Margin="10">
+                    <TextBlock Text="Puerto COM:" VerticalAlignment="Center"/>
+                    <ComboBox Width="120" ItemsSource="{Binding SerialPorts}" SelectedItem="{Binding SelectedSerialPort}"/>
+                    <Button Content="Refrescar" Command="{Binding RefreshSerialPortsCommand}"/>
+                    <TextBlock Text="Baud Rate:" VerticalAlignment="Center"/>
+                    <ComboBox Width="100" ItemsSource="{Binding BaudRates}" SelectedItem="{Binding SelectedBaudRate}"/>
+                    <Button Content="{Binding SerialConnectButtonText}"  Command="{Binding ConectarSerialCommand}"/>
+                </StackPanel>
+            </TabItem>
+        </TabControl>
+
+        <!-- Panel de Control Principal -->
+        <Border Padding="10">
+            <Grid RowDefinitions="Auto, *, Auto" RowSpacing="10">
+
+                <!-- DIV SUPERIOR: INDICADORES -->
+                <Border Grid.Row="0" BorderBrush="Gray" BorderThickness="1" Padding="10" CornerRadius="5">
+                    <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" Spacing="50">
+                        <StackPanel Orientation="Horizontal" Spacing="5" VerticalAlignment="Center">
+                            <TextBlock Text="Modo:" FontWeight="Bold"/>
+                            <TextBlock Text="{Binding ModoOperacion, FallbackValue=Local}"/>
+                        </StackPanel>
+                        <StackPanel Orientation="Horizontal" Spacing="5" VerticalAlignment="Center">
+                            <TextBlock Text="Toques:" FontWeight="Bold"/>
+                            <TextBlock Text="{Binding NumeroToques, FallbackValue=0}"/>
+                        </StackPanel>
+                        <StackPanel Orientation="Horizontal" Spacing="5" VerticalAlignment="Center">
+                            <TextBlock Text="Contacto:" FontWeight="Bold"/>
+                            <Ellipse Width="20" Height="20" Fill="{Binding ContactoColor, FallbackValue=Gray}" Stroke="Black" StrokeThickness="1"/>
+                        </StackPanel>
+                    </StackPanel>
+                </Border>
+
+                <!-- DIV MEDIO: CONTROLES -->
+                <Grid Grid.Row="1" ColumnDefinitions="*,*,*" ColumnSpacing="10">
+                    <!-- Columna 1: Altavoz -->
+                    <Border Grid.Column="0" BorderBrush="Gray" BorderThickness="1" Padding="10" CornerRadius="5">
+                        <StackPanel Spacing="10">
+                            <TextBlock Text="Altavoz" FontSize="16" FontWeight="Bold" HorizontalAlignment="Center"/>
+                            <TextBlock Text="Frecuencia (Hz):"/>
+                            <NumericUpDown Value="{Binding Frecuencia, FallbackValue=1000}" Minimum="0" Maximum="20000"/>
+                            <TextBlock Text="Duración (ms):"/>
+                            <NumericUpDown Value="{Binding Duracion, FallbackValue=200}" Minimum="0" Maximum="5000"/>
+                            <Button Content="Aplicar" HorizontalAlignment="Stretch" Command="{Binding AplicarAltavozCommand}"/>
+                        </StackPanel>
+                    </Border>
+
+                    <!-- Columna 2: Control General -->
+                    <Border Grid.Column="1" BorderBrush="Gray" BorderThickness="1" Padding="10" CornerRadius="5">
+                        <StackPanel Spacing="10" VerticalAlignment="Center">
+                            <TextBlock Text="Control General" FontSize="16" FontWeight="Bold" HorizontalAlignment="Center" Margin="0,0,0,10"/>
+                            <Button Content="{Binding OnOffButtonText, FallbackValue=OFF}" HorizontalAlignment="Stretch" MinHeight="40" Command="{Binding ToggleOnOffCommand}"/>
+                            <Button Content="{Binding LightButtonText, FallbackValue=Luz OFF}" HorizontalAlignment="Stretch" MinHeight="40" Command="{Binding ToggleLightCommand}"/>
+                            <Button Content="Reiniciar Toques" HorizontalAlignment="Stretch" MinHeight="40" Command="{Binding ReiniciarToquesCommand}"/>
+                        </StackPanel>
+                    </Border>
+
+                    <!-- Columna 3: Ajustes -->
+                    <Border Grid.Column="2" BorderBrush="Gray" BorderThickness="1" Padding="10" CornerRadius="5">
+                        <StackPanel Spacing="10">
+                            <TextBlock Text="Ajustes" FontSize="16" FontWeight="Bold" HorizontalAlignment="Center"/>
+                            <TextBlock Text="Valor:"/>
+                            <NumericUpDown Value="{Binding ValorAjustable, Mode=TwoWay}" Increment="1" Minimum="0"/>
+                            <TextBlock Text="Modo Sensor:"/>
+                            <ComboBox SelectedIndex="{Binding ModoSensorIndex, FallbackValue=0}" HorizontalAlignment="Stretch">
+                                <ComboBoxItem Content="Valor"/>
+                                <ComboBoxItem Content="Picos"/>
+                            </ComboBox>
+                            <Button Content="Aplicar" HorizontalAlignment="Stretch" Command="{Binding AplicarAjusteCommand}"/>
+                        </StackPanel>
+                    </Border>
+                </Grid>
+
+                <!-- DIV INFERIOR: ACCIONES -->
+                <StackPanel Grid.Row="2" Spacing="10" HorizontalAlignment="Center" Orientation="Horizontal">
+                    <Button Content="Buscar Actualización OTA" Command="{Binding BuscarActualizacionOtaCommand}" VerticalAlignment="Center"/>
+                    <Button Content="Ver Log" Command="{Binding ShowLogViewerCommand}" VerticalAlignment="Center"/>
+                </StackPanel>
+            </Grid>
+        </Border>
+    </DockPanel>
+
+</Window>
